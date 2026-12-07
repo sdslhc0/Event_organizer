@@ -20,15 +20,15 @@
 <body class="bg-dark text-brown-100 font-sans antialiased" x-data="{ sidebarOpen: true, mobileSidebar: false }">
     <div class="flex min-h-screen">
         {{-- Sidebar --}}
-        <aside class="fixed inset-y-0 left-0 z-50 w-64 bg-dark-100 border-r border-brown-800/30 transform transition-transform duration-300 lg:translate-x-0"
+        <aside class="fixed inset-y-0 left-0 z-50 w-64 flex flex-col bg-dark-100 border-r border-brown-800/30 transform transition-transform duration-300 lg:translate-x-0"
                :class="mobileSidebar ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'">
             {{-- Logo --}}
-            <div class="h-20 flex items-center justify-center border-b border-brown-800/30">
+            <div class="h-20 shrink-0 flex items-center justify-center border-b border-brown-800/30">
                 <a href="{{ route('backend.dashboard') }}" class="text-gold-500 font-serif text-xl tracking-[0.3em] font-bold">M E L O D I</a>
             </div>
 
             {{-- Menu --}}
-            <nav class="p-4 space-y-1">
+            <nav class="flex-1 min-h-0 overflow-y-auto overscroll-contain p-4 pb-6 space-y-1">
                 <a href="{{ route('backend.dashboard') }}"
                    class="sidebar-link {{ request()->routeIs('backend.dashboard') ? 'active' : '' }}">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
