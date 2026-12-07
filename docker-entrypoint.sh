@@ -11,14 +11,17 @@ chmod -R 775 storage bootstrap/cache
 # Buat symlink storage jika belum ada
 php artisan storage:link --force || true
 
-# Bersihkan cache lama & rebuild cache sesuai environment Render
-php artisan optimize:clear
+# Jalankan migration DULU agar tabel cache & sessions terbentuk di melodi_db
+php artisan migrate --force
+
+# Baru bersihkan & rebuild cache setelah tabel tersedia
+php artisan config:clear
+php artisan route:clear
+php artisan view:clear
+php artisan cache:clear || true
 php artisan config:cache
 php artisan route:cache
 php artisan view:cache
-
-# Jalankan semua file migration baru ke database TiDB Cloud (test)
-php artisan migrate --force
 
 # Jalankan seeder hanya jika RUN_SEED=true di Environment Render
 if [ "${RUN_SEED}" = "true" ]; then
