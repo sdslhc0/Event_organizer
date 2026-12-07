@@ -6,15 +6,29 @@
         $autoOpenModal = $targetRateBooking && $targetRateBooking->paketBundling && !$targetRateBooking->kuisioner;
     @endphp
 
-    <section class="pt-28 pb-24" x-data="{ 
-        showModal: {{ $autoOpenModal ? 'true' : 'false' }}, 
-        bookingId: {{ $autoOpenModal ? $targetRateBooking->id : 'null' }}, 
-        paketId: {{ $autoOpenModal ? $targetRateBooking->paketBundling->id : 'null' }}, 
+    <section class="pt-28 pb-24" x-data="{
+        showModal: {{ $autoOpenModal ? 'true' : 'false' }},
+        bookingId: {{ $autoOpenModal ? $targetRateBooking->id : 'null' }},
+        paketId: {{ $autoOpenModal ? $targetRateBooking->paketBundling->id : 'null' }},
         paketNama: '{{ $autoOpenModal ? addslashes($targetRateBooking->paketBundling->nama) : '' }}',
-        fasilitas: 'sangat_lengkap',
-        harga: 'murah',
-        kualitas: 'sangat_baik',
-        komentar: ''
+        form: { fasilitas: 'sangat_lengkap', harga: 'murah', kualitas: 'sangat_baik' },
+        questions: [
+            { key: 'fasilitas', no: 1, label: 'Bagaimana kelengkapan fasilitas yang disediakan?', options: [
+                { v: 'sangat_lengkap', t: 'Sangat Lengkap', e: '💎' },
+                { v: 'lengkap', t: 'Lengkap', e: '✨' },
+                { v: 'cukup_lengkap', t: 'Cukup Lengkap', e: '⚪' }
+            ]},
+            { key: 'harga', no: 2, label: 'Bagaimana kesesuaian harga sewa terhadap manfaat?', options: [
+                { v: 'murah', t: 'Murah', e: '🏷️' },
+                { v: 'terjangkau', t: 'Terjangkau', e: '⚖️' },
+                { v: 'mahal', t: 'Mahal', e: '💸' }
+            ]},
+            { key: 'kualitas', no: 3, label: 'Bagaimana kualitas keseluruhan layanan paket?', options: [
+                { v: 'sangat_baik', t: 'Sangat Baik', e: '🏆' },
+                { v: 'baik', t: 'Baik', e: '👍' },
+                { v: 'cukup_baik', t: 'Cukup Baik', e: '⚠️' }
+            ]}
+        ]
     }">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="section-subtitle">Riwayat</div>
@@ -110,7 +124,7 @@
                                                     <div class="flex flex-wrap gap-2">
                                                         @foreach($booking->layanans as $lay)
                                                             <span class="inline-block px-2 py-1 bg-dark-200 border border-brown-800/30 rounded text-[11px] text-brown-300">
-                                                                {{ $lay->acara->nama ?? 'Layanan' }} 
+                                                                {{ $lay->acara->nama ?? 'Layanan' }}
                                                                 @if($lay->qty > 1 || optional(optional($lay->acara)->kategori)->nama == 'Catering' || optional(optional($lay->acara)->kategori)->nama == 'Buku Undangan')
                                                                     <span class="text-brown-500">({{ $lay->qty }})</span>
                                                                 @endif
@@ -138,8 +152,8 @@
                                                                 Sudah Dinilai
                                                             </span>
                                                         @else
-                                                            <button type="button" 
-                                                                @click="showModal = true; bookingId = {{ $booking->id }}; paketId = {{ $booking->paketBundling->id }}; paketNama = '{{ addslashes($booking->paketBundling->nama) }}'; fasilitas = 'sangat_lengkap'; harga = 'murah'; kualitas = 'sangat_baik'; komentar = ''"
+                                                            <button type="button"
+                                                                @click="showModal = true; bookingId = {{ $booking->id }}; paketId = {{ $booking->paketBundling->id }}; paketNama = '{{ addslashes($booking->paketBundling->nama) }}'; form = { fasilitas: 'sangat_lengkap', harga: 'murah', kualitas: 'sangat_baik' }"
                                                                 class="btn-gold text-xs py-1.5 px-4 flex items-center gap-1.5 shadow-md hover:shadow-gold-500/20">
                                                                 <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
                                                                 Beri Penilaian Paket
@@ -171,14 +185,15 @@
             @endif
         </div>
 
-        {{-- MODAL KUISIONER PENILAIAN PAKET BUNDLING (REDESIGNED PREMIUM) --}}
-        <div x-show="showModal" 
+        {{-- MODAL KUISIONER PENILAIAN PAKET BUNDLING (COMPACT) --}}
+        <div x-show="showModal"
             x-cloak
+            @keydown.escape.window="showModal = false"
             class="fixed inset-0 z-50 overflow-y-auto"
-            aria-labelledby="modal-title" 
-            role="dialog" 
+            aria-labelledby="modal-title"
+            role="dialog"
             aria-modal="true">
-            <div class="flex items-center justify-center min-h-screen px-4 pt-4 pb-20 text-center sm:p-0">
+            <div class="flex items-center justify-center min-h-screen px-4 py-4 text-center">
                 {{-- Backdrop --}}
                 <div x-show="showModal"
                     x-transition:enter="ease-out duration-300"
@@ -188,199 +203,92 @@
                     x-transition:leave-start="opacity-100"
                     x-transition:leave-end="opacity-0"
                     @click="showModal = false"
-                    class="fixed inset-0 bg-black/85 backdrop-blur-md transition-opacity" 
+                    class="fixed inset-0 bg-black/85 backdrop-blur-md transition-opacity"
                     aria-hidden="true"></div>
-
-                <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
 
                 {{-- Modal Panel --}}
                 <div x-show="showModal"
                     x-transition:enter="ease-out duration-300"
-                    x-transition:enter-start="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
+                    x-transition:enter-start="opacity-0 translate-y-4 sm:scale-95"
                     x-transition:enter-end="opacity-100 translate-y-0 sm:scale-100"
                     x-transition:leave="ease-in duration-200"
                     x-transition:leave-start="opacity-100 translate-y-0 sm:scale-100"
-                    x-transition:leave-end="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
-                    class="inline-block align-bottom bg-[#241a12] rounded-2xl text-left overflow-hidden shadow-2xl transform transition-all sm:my-8 sm:align-middle sm:max-w-xl sm:w-full border border-gold-500/30">
-                    
+                    x-transition:leave-end="opacity-0 translate-y-4 sm:scale-95"
+                    class="relative w-full max-w-md bg-[#241a12] rounded-2xl text-left overflow-hidden shadow-2xl transform transition-all border border-gold-500/30">
+
                     <form action="{{ route('kuisioner.store') }}" method="POST">
                         @csrf
                         <input type="hidden" name="id_booking" :value="bookingId">
                         <input type="hidden" name="paket_id" :value="paketId">
-                        <input type="hidden" name="fasilitas" :value="fasilitas">
-                        <input type="hidden" name="harga" :value="harga">
-                        <input type="hidden" name="kualitas" :value="kualitas">
+                        <input type="hidden" name="fasilitas" :value="form.fasilitas">
+                        <input type="hidden" name="harga" :value="form.harga">
+                        <input type="hidden" name="kualitas" :value="form.kualitas">
 
                         {{-- Header Modal --}}
-                        <div class="p-6 border-b border-brown-800/40 bg-[#1e150e]/90">
-                            <div class="flex items-start justify-between">
+                        <div class="px-5 py-4 border-b border-brown-800/40 bg-[#1e150e]/90">
+                            <div class="flex items-start justify-between gap-3">
                                 <div class="flex items-center gap-3">
-                                    <div class="w-10 h-10 rounded-xl bg-gold-500/15 border border-gold-500/30 flex items-center justify-center text-gold-400 flex-shrink-0">
-                                        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                                    <div class="w-9 h-9 rounded-lg bg-gold-500/15 border border-gold-500/30 flex items-center justify-center text-gold-400 flex-shrink-0">
+                                        <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
                                             <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
                                         </svg>
                                     </div>
                                     <div>
-                                        <span class="text-gold-500 text-[11px] font-bold uppercase tracking-widest block">Kuisioner Kepuasan Pelanggan</span>
-                                        <h3 class="font-serif text-2xl text-brown-50 leading-tight">Penilaian <span x-text="paketNama" class="text-gold-400"></span></h3>
+                                        <span class="text-gold-500 text-[10px] font-bold uppercase tracking-widest block">Kuisioner Kepuasan Pelanggan</span>
+                                        <h3 id="modal-title" class="font-serif text-lg text-brown-50 leading-tight">Penilaian <span x-text="paketNama" class="text-gold-400"></span></h3>
                                     </div>
                                 </div>
-                                <button type="button" @click="showModal = false" class="w-8 h-8 rounded-lg bg-dark-200/50 hover:bg-dark-200 text-brown-400 hover:text-brown-100 flex items-center justify-center transition-colors">
-                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                                <button type="button" @click="showModal = false" class="w-7 h-7 rounded-lg bg-dark-200/50 hover:bg-dark-200 text-brown-400 hover:text-brown-100 flex items-center justify-center transition-colors flex-shrink-0">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
                                 </button>
                             </div>
-                            <p class="text-brown-300 text-xs mt-3 leading-relaxed">
-                                Pendapat Anda sangat berharga untuk menentukan akurasi rekomendasi paket MELODI bagi calon pelanggan lainnya.
-                            </p>
                         </div>
 
                         {{-- Form Body --}}
-                        <div class="p-6 space-y-6 max-h-[70vh] overflow-y-auto">
-                            
-                            {{-- Pertanyaan 1: Fasilitas --}}
-                            <div class="space-y-2.5">
-                                <label class="flex items-center text-sm font-semibold text-brown-100">
-                                    <span class="w-5 h-5 rounded-full bg-gold-500/20 text-gold-400 text-[11px] font-bold flex items-center justify-center mr-2 border border-gold-500/30">1</span>
-                                    Bagaimana kelengkapan fasilitas yang disediakan?
-                                </label>
-                                <div class="grid grid-cols-3 gap-2.5">
-                                    {{-- Sangat Lengkap --}}
-                                    <button type="button" 
-                                        @click="fasilitas = 'sangat_lengkap'"
-                                        :class="fasilitas === 'sangat_lengkap' ? 'bg-gold-500/20 border-gold-500 text-gold-300 shadow-[0_0_15px_rgba(212,168,67,0.2)] ring-1 ring-gold-500/50' : 'bg-[#1b130c] border-brown-800/80 text-brown-400 hover:border-gold-500/40 hover:text-brown-200'"
-                                        class="relative flex flex-col items-center justify-center p-3 text-center rounded-xl border transition-all duration-200 cursor-pointer">
-                                        <span x-show="fasilitas === 'sangat_lengkap'" class="absolute -top-1.5 -right-1.5 w-4 h-4 rounded-full bg-gold-500 text-black flex items-center justify-center text-[10px] font-bold shadow-md">✓</span>
-                                        <span class="text-base mb-1">💎</span>
-                                        <span class="text-xs font-semibold block">Sangat Lengkap</span>
-                                        <span class="text-[10px] text-brown-400 opacity-80 mt-0.5">Fasilitas prima</span>
-                                    </button>
+                        <div class="px-5 py-4 space-y-4 max-h-[65vh] overflow-y-auto">
 
-                                    {{-- Lengkap --}}
-                                    <button type="button" 
-                                        @click="fasilitas = 'lengkap'"
-                                        :class="fasilitas === 'lengkap' ? 'bg-gold-500/20 border-gold-500 text-gold-300 shadow-[0_0_15px_rgba(212,168,67,0.2)] ring-1 ring-gold-500/50' : 'bg-[#1b130c] border-brown-800/80 text-brown-400 hover:border-gold-500/40 hover:text-brown-200'"
-                                        class="relative flex flex-col items-center justify-center p-3 text-center rounded-xl border transition-all duration-200 cursor-pointer">
-                                        <span x-show="fasilitas === 'lengkap'" class="absolute -top-1.5 -right-1.5 w-4 h-4 rounded-full bg-gold-500 text-black flex items-center justify-center text-[10px] font-bold shadow-md">✓</span>
-                                        <span class="text-base mb-1">✨</span>
-                                        <span class="text-xs font-semibold block">Lengkap</span>
-                                        <span class="text-[10px] text-brown-400 opacity-80 mt-0.5">Semua terpenuhi</span>
-                                    </button>
-
-                                    {{-- Cukup Lengkap --}}
-                                    <button type="button" 
-                                        @click="fasilitas = 'cukup_lengkap'"
-                                        :class="fasilitas === 'cukup_lengkap' ? 'bg-gold-500/20 border-gold-500 text-gold-300 shadow-[0_0_15px_rgba(212,168,67,0.2)] ring-1 ring-gold-500/50' : 'bg-[#1b130c] border-brown-800/80 text-brown-400 hover:border-gold-500/40 hover:text-brown-200'"
-                                        class="relative flex flex-col items-center justify-center p-3 text-center rounded-xl border transition-all duration-200 cursor-pointer">
-                                        <span x-show="fasilitas === 'cukup_lengkap'" class="absolute -top-1.5 -right-1.5 w-4 h-4 rounded-full bg-gold-500 text-black flex items-center justify-center text-[10px] font-bold shadow-md">✓</span>
-                                        <span class="text-base mb-1">⚪</span>
-                                        <span class="text-xs font-semibold block">Cukup Lengkap</span>
-                                        <span class="text-[10px] text-brown-400 opacity-80 mt-0.5">Standar dasar</span>
-                                    </button>
+                            {{-- Pertanyaan 1-3 (looping) --}}
+                            <template x-for="q in questions" :key="q.key">
+                                <div class="space-y-2">
+                                    <label class="flex items-center text-[13px] font-semibold text-brown-100">
+                                        <span class="w-5 h-5 rounded-full bg-gold-500/20 text-gold-400 text-[10px] font-bold flex items-center justify-center mr-2 border border-gold-500/30 flex-shrink-0" x-text="q.no"></span>
+                                        <span x-text="q.label"></span>
+                                    </label>
+                                    <div class="grid grid-cols-3 gap-2">
+                                        <template x-for="o in q.options" :key="o.v">
+                                            <button type="button"
+                                                @click="form[q.key] = o.v"
+                                                :class="form[q.key] === o.v
+                                                    ? 'bg-gold-500/20 border-gold-500 text-gold-300 ring-1 ring-gold-500/50'
+                                                    : 'bg-[#1b130c] border-brown-800/80 text-brown-400 hover:border-gold-500/40 hover:text-brown-200'"
+                                                class="relative flex flex-col items-center justify-center py-2 px-1 text-center rounded-lg border transition-all duration-200 cursor-pointer">
+                                                <span x-show="form[q.key] === o.v" class="absolute -top-1.5 -right-1.5 w-4 h-4 rounded-full bg-gold-500 text-black flex items-center justify-center text-[9px] font-bold shadow-md">✓</span>
+                                                <span class="text-sm leading-none mb-1" x-text="o.e"></span>
+                                                <span class="text-[11px] font-semibold leading-tight" x-text="o.t"></span>
+                                            </button>
+                                        </template>
+                                    </div>
                                 </div>
-                            </div>
-
-                            {{-- Pertanyaan 2: Harga Sewa --}}
-                            <div class="space-y-2.5 pt-2 border-t border-brown-800/30">
-                                <label class="flex items-center text-sm font-semibold text-brown-100">
-                                    <span class="w-5 h-5 rounded-full bg-gold-500/20 text-gold-400 text-[11px] font-bold flex items-center justify-center mr-2 border border-gold-500/30">2</span>
-                                    Bagaimana kesesuaian harga sewa terhadap manfaat yang didapat?
-                                </label>
-                                <div class="grid grid-cols-3 gap-2.5">
-                                    {{-- Murah --}}
-                                    <button type="button" 
-                                        @click="harga = 'murah'"
-                                        :class="harga === 'murah' ? 'bg-gold-500/20 border-gold-500 text-gold-300 shadow-[0_0_15px_rgba(212,168,67,0.2)] ring-1 ring-gold-500/50' : 'bg-[#1b130c] border-brown-800/80 text-brown-400 hover:border-gold-500/40 hover:text-brown-200'"
-                                        class="relative flex flex-col items-center justify-center p-3 text-center rounded-xl border transition-all duration-200 cursor-pointer">
-                                        <span x-show="harga === 'murah'" class="absolute -top-1.5 -right-1.5 w-4 h-4 rounded-full bg-gold-500 text-black flex items-center justify-center text-[10px] font-bold shadow-md">✓</span>
-                                        <span class="text-base mb-1">🏷️</span>
-                                        <span class="text-xs font-semibold block">Murah</span>
-                                        <span class="text-[10px] text-brown-400 opacity-80 mt-0.5">Sangat hemat</span>
-                                    </button>
-
-                                    {{-- Terjangkau --}}
-                                    <button type="button" 
-                                        @click="harga = 'terjangkau'"
-                                        :class="harga === 'terjangkau' ? 'bg-gold-500/20 border-gold-500 text-gold-300 shadow-[0_0_15px_rgba(212,168,67,0.2)] ring-1 ring-gold-500/50' : 'bg-[#1b130c] border-brown-800/80 text-brown-400 hover:border-gold-500/40 hover:text-brown-200'"
-                                        class="relative flex flex-col items-center justify-center p-3 text-center rounded-xl border transition-all duration-200 cursor-pointer">
-                                        <span x-show="harga === 'terjangkau'" class="absolute -top-1.5 -right-1.5 w-4 h-4 rounded-full bg-gold-500 text-black flex items-center justify-center text-[10px] font-bold shadow-md">✓</span>
-                                        <span class="text-base mb-1">⚖️</span>
-                                        <span class="text-xs font-semibold block">Terjangkau</span>
-                                        <span class="text-[10px] text-brown-400 opacity-80 mt-0.5">Sesuai manfaat</span>
-                                    </button>
-
-                                    {{-- Mahal --}}
-                                    <button type="button" 
-                                        @click="harga = 'mahal'"
-                                        :class="harga === 'mahal' ? 'bg-gold-500/20 border-gold-500 text-gold-300 shadow-[0_0_15px_rgba(212,168,67,0.2)] ring-1 ring-gold-500/50' : 'bg-[#1b130c] border-brown-800/80 text-brown-400 hover:border-gold-500/40 hover:text-brown-200'"
-                                        class="relative flex flex-col items-center justify-center p-3 text-center rounded-xl border transition-all duration-200 cursor-pointer">
-                                        <span x-show="harga === 'mahal'" class="absolute -top-1.5 -right-1.5 w-4 h-4 rounded-full bg-gold-500 text-black flex items-center justify-center text-[10px] font-bold shadow-md">✓</span>
-                                        <span class="text-base mb-1">💸</span>
-                                        <span class="text-xs font-semibold block">Mahal</span>
-                                        <span class="text-[10px] text-brown-400 opacity-80 mt-0.5">Di atas budget</span>
-                                    </button>
-                                </div>
-                            </div>
-
-                            {{-- Pertanyaan 3: Kualitas Layanan --}}
-                            <div class="space-y-2.5 pt-2 border-t border-brown-800/30">
-                                <label class="flex items-center text-sm font-semibold text-brown-100">
-                                    <span class="w-5 h-5 rounded-full bg-gold-500/20 text-gold-400 text-[11px] font-bold flex items-center justify-center mr-2 border border-gold-500/30">3</span>
-                                    Bagaimana kualitas keseluruhan layanan paket selama acara?
-                                </label>
-                                <div class="grid grid-cols-3 gap-2.5">
-                                    {{-- Sangat Baik --}}
-                                    <button type="button" 
-                                        @click="kualitas = 'sangat_baik'"
-                                        :class="kualitas === 'sangat_baik' ? 'bg-gold-500/20 border-gold-500 text-gold-300 shadow-[0_0_15px_rgba(212,168,67,0.2)] ring-1 ring-gold-500/50' : 'bg-[#1b130c] border-brown-800/80 text-brown-400 hover:border-gold-500/40 hover:text-brown-200'"
-                                        class="relative flex flex-col items-center justify-center p-3 text-center rounded-xl border transition-all duration-200 cursor-pointer">
-                                        <span x-show="kualitas === 'sangat_baik'" class="absolute -top-1.5 -right-1.5 w-4 h-4 rounded-full bg-gold-500 text-black flex items-center justify-center text-[10px] font-bold shadow-md">✓</span>
-                                        <span class="text-base mb-1">🏆</span>
-                                        <span class="text-xs font-semibold block">Sangat Baik</span>
-                                        <span class="text-[10px] text-brown-400 opacity-80 mt-0.5">Sangat puas</span>
-                                    </button>
-
-                                    {{-- Baik --}}
-                                    <button type="button" 
-                                        @click="kualitas = 'baik'"
-                                        :class="kualitas === 'baik' ? 'bg-gold-500/20 border-gold-500 text-gold-300 shadow-[0_0_15px_rgba(212,168,67,0.2)] ring-1 ring-gold-500/50' : 'bg-[#1b130c] border-brown-800/80 text-brown-400 hover:border-gold-500/40 hover:text-brown-200'"
-                                        class="relative flex flex-col items-center justify-center p-3 text-center rounded-xl border transition-all duration-200 cursor-pointer">
-                                        <span x-show="kualitas === 'baik'" class="absolute -top-1.5 -right-1.5 w-4 h-4 rounded-full bg-gold-500 text-black flex items-center justify-center text-[10px] font-bold shadow-md">✓</span>
-                                        <span class="text-base mb-1">👍</span>
-                                        <span class="text-xs font-semibold block">Baik</span>
-                                        <span class="text-[10px] text-brown-400 opacity-80 mt-0.5">Sesuai harapan</span>
-                                    </button>
-
-                                    {{-- Cukup Baik --}}
-                                    <button type="button" 
-                                        @click="kualitas = 'cukup_baik'"
-                                        :class="kualitas === 'cukup_baik' ? 'bg-gold-500/20 border-gold-500 text-gold-300 shadow-[0_0_15px_rgba(212,168,67,0.2)] ring-1 ring-gold-500/50' : 'bg-[#1b130c] border-brown-800/80 text-brown-400 hover:border-gold-500/40 hover:text-brown-200'"
-                                        class="relative flex flex-col items-center justify-center p-3 text-center rounded-xl border transition-all duration-200 cursor-pointer">
-                                        <span x-show="kualitas === 'cukup_baik'" class="absolute -top-1.5 -right-1.5 w-4 h-4 rounded-full bg-gold-500 text-black flex items-center justify-center text-[10px] font-bold shadow-md">✓</span>
-                                        <span class="text-base mb-1">⚠️</span>
-                                        <span class="text-xs font-semibold block">Cukup Baik</span>
-                                        <span class="text-[10px] text-brown-400 opacity-80 mt-0.5">Perlu evaluasi</span>
-                                    </button>
-                                </div>
-                            </div>
+                            </template>
 
                             {{-- Masukan Tambahan --}}
-                            <div class="space-y-2 pt-2 border-t border-brown-800/30">
-                                <label class="block text-xs font-semibold text-brown-300 uppercase tracking-wider">
+                            <div class="space-y-1.5 pt-3 border-t border-brown-800/30">
+                                <label class="block text-[11px] font-semibold text-brown-300 uppercase tracking-wider">
                                     Catatan & Kesan Pribadi (Opsional)
                                 </label>
-                                <textarea name="komentar" rows="3" 
+                                <textarea name="komentar" rows="2"
                                     style="background-color: #1a120b !important; color: #f5ebe4 !important;"
-                                    class="w-full border border-brown-800/80 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-gold-500 focus:ring-1 focus:ring-gold-500/30 transition-all placeholder-brown-600 shadow-inner" 
+                                    class="w-full border border-brown-800/80 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-gold-500 focus:ring-1 focus:ring-gold-500/30 transition-all placeholder-brown-600 shadow-inner resize-none"
                                     placeholder="Ceritakan pengalaman Anda menggunakan paket ini..."></textarea>
                             </div>
                         </div>
 
                         {{-- Footer Buttons --}}
-                        <div class="px-6 py-4 bg-[#1e150e]/95 border-t border-brown-800/40 flex items-center justify-end gap-3">
-                            <button type="button" @click="showModal = false" class="px-4 py-2.5 text-xs uppercase tracking-wider text-brown-300 hover:text-brown-100 font-semibold transition-colors">
+                        <div class="px-5 py-3 bg-[#1e150e]/95 border-t border-brown-800/40 flex items-center justify-end gap-3">
+                            <button type="button" @click="showModal = false" class="px-3 py-2 text-xs uppercase tracking-wider text-brown-300 hover:text-brown-100 font-semibold transition-colors">
                                 Batal
                             </button>
-                            <button type="submit" class="btn-gold text-xs py-2.5 px-6 flex items-center gap-2 shadow-lg shadow-gold-500/20 hover:scale-[1.02] active:scale-[0.98] transition-all">
+                            <button type="submit" class="btn-gold text-xs py-2 px-5 flex items-center gap-2 shadow-lg shadow-gold-500/20 hover:scale-[1.02] active:scale-[0.98] transition-all">
                                 <span>Kirim Penilaian</span>
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
                             </button>
